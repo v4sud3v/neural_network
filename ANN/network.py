@@ -24,10 +24,14 @@ def predict(X, weights, biases):
 
 
 # back propogation function
+#dl/dw = dl/da * da/dz * dz/dw
+# a is activation function f(z) so da/dz is ummmmmm relu 0 or 1
+# and dl/ da is loss wrt a soo delta_next * weights_next
+# dz/ dw isss x since z = wx + b and dz/db is 1
 def back_propogation(delta_next, weights_next, z_curr, a_prev):
-    relu_derivative = (z_curr > 0).astype(float) #da/dz
-    delta_curr = np.dot(weights_next.T, delta_next) * relu_derivative #dl/da * da/dz
-    dW = np.dot(delta_curr, a_prev.T) #dw
-    db = np.sum(delta_curr, axis=1, keepdims=True) #db
-
-    return delta_curr, dW, db
+    da_dz = (z_curr > 0).astype('float32')
+    dl_da = np.dot(weights_next.T,delta_next)
+    delta_curr = dl_da * da_dz
+    dw = np.dot(delta_curr, a_prev.T)
+    db = np.sum(delta_curr, axis = 1, keepdims=True)
+    return delta_curr,dw,db

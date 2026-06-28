@@ -38,28 +38,29 @@ def train_model(X,y,hyperparams):
         loss = (1 / (2 * m)) * np.sum((y - y_pred) ** 2)
 
         #backpropagation
-        delta_history = [None] * num_layers
-        dW_history = [None] * num_layers
+        dw_history = [None] * num_layers
         db_history = [None] * num_layers
+        delta_history = [None] * num_layers
+        
+        last = num_layers - 1
+        delta_history[last] = (1 / m) * (y_pred - y)
+        a_prev = X if last == 0 else a_history[last - 1]
+        dw_history[last] = np.dot(delta_history[last], a_prev.T)
+        db_history[last] = np.sum(delta_history[last], axis=1, keepdims=True)
 
-        last_layer = num_layers - 1
-        delta_history[last_layer] = (y_pred - y) / m
-        a_prev = X if last_layer == 0 else a_history[last_layer - 1]
-        dW_history[last_layer] = np.dot(delta_history[last_layer], a_prev.T)
-        db_history[last_layer] = np.sum(delta_history[last_layer], axis=1, keepdims=True)
-
-        for i in reversed(range(0,last_layer)):
+        for i in reversed(range(0, last)):
             a_prev = X if i == 0 else a_history[i - 1]
             weights_next = weights[i + 1]
-            delta_next = delta_history[i + 1]
             z_curr = z_history[i]
-            delta_curr, dW, db = back_propogation(delta_next,weights_next,z_curr,a_prev)
+            
+            delta_curr, dw, db = back_propogation(delta_history[i + 1], weights_next, z_curr, a_prev)
+            
             delta_history[i] = delta_curr
-            dW_history[i] = dW
+            dw_history[i] = dw
             db_history[i] = db
         
         #update weights
-        weights, biases = sgd(weights,biases,dW_history,db_history,learning_rate)
+        weights, biases = sgd(weights,biases,dw_history,db_history,learning_rate)
 
         if verbose and ((epoch + 1) % print_every == 0 or epoch == 0):
             print(f"Epoch {epoch + 1} loss {loss}")
